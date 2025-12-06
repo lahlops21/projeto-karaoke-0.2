@@ -1,0 +1,169 @@
+<div class="container">
+  <!-- Botão voltar -->
+  <button class="btn-voltar" (click)="voltarParaPainel()">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+      <path d="m15 18-6-6 6-6"/>
+    </svg>
+    Voltar ao Painel
+  </button>
+
+  <!-- Card principal -->
+  <div class="card">
+    <!-- Header -->
+    <div class="header">
+      <h2 class="titulo">Adicionar Música</h2>
+      <p class="subtitulo">Cadastre uma nova música no catálogo</p>
+    </div>
+
+    <!-- Mensagem de sucesso -->
+    <div *ngIf="sucesso()" class="mensagem-sucesso">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+        <polyline points="22 4 12 14.01 9 11.01"></polyline>
+      </svg>
+      <span>✨ Música cadastrada com sucesso!</span>
+    </div>
+
+    <!-- Mensagem de erro -->
+    <div *ngIf="erro()" class="mensagem-erro">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="10"></circle>
+        <line x1="12" y1="8" x2="12" y2="12"></line>
+        <line x1="12" y1="16" x2="12.01" y2="16"></line>
+      </svg>
+      <span>{{ erro() }}</span>
+    </div>
+
+    <!-- Aviso sobre a letra (sugestão de UX) -->
+    <div *ngIf="avisoLetra()" class="aviso-letra">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="10"></circle>
+        <path d="M12 16v-4"></path>
+        <path d="M12 8h.01"></path>
+      </svg>
+      <div>
+        <strong>💡 Dica importante</strong>
+        <p>Adicionar a letra ajuda os usuários a encontrarem a música mesmo sem lembrar o nome!</p>
+      </div>
+    </div>
+
+    <!-- Formulário -->
+    <form [formGroup]="form" (ngSubmit)="onSubmit()">
+      
+      <!-- Título -->
+      <div class="form-group">
+        <label for="titulo">Título da Música <span class="obrigatorio">*</span></label>
+        <input 
+          id="titulo" 
+          type="text" 
+          formControlName="titulo" 
+          placeholder="Ex: Evidências"
+          [class.input-erro]="form.controls.titulo.invalid && form.controls.titulo.touched"
+        />
+        <span class="mensagem-validacao" *ngIf="form.controls.titulo.invalid && form.controls.titulo.touched">
+          O título é obrigatório
+        </span>
+      </div>
+
+      <!-- Código da Música -->
+      <div class="form-group">
+        <label for="codigo_musica">Código da Música <span class="obrigatorio">*</span></label>
+        <input 
+          id="codigo_musica" 
+          type="text" 
+          formControlName="codigo_musica" 
+          placeholder="Ex: 12345"
+          [class.input-erro]="form.controls.codigo_musica.invalid && form.controls.codigo_musica.touched"
+        />
+        <span class="mensagem-validacao" *ngIf="form.controls.codigo_musica.invalid && form.controls.codigo_musica.touched">
+          O código é obrigatório
+        </span>
+      </div>
+
+    <!-- Artistas -->
+  <div class="form-group">
+  <label for="artistas">Artistas <span class="obrigatorio">*</span></label>
+  <select
+    id="artistas"
+    formControlName="artistaIds"
+    class="form-control"
+    multiple
+  >
+    <option *ngFor="let artista of artistas" [value]="artista.id">
+      {{ artista.nome }}
+    </option>
+  </select>
+
+  <span
+    class="mensagem-validacao"
+    *ngIf="form.controls['artistaIds'].invalid && form.controls['artistaIds'].touched"
+  >
+    Pelo menos um artista é obrigatório.
+  </span>
+</div>
+
+
+      <!-- Intérprete -->
+      <div class="form-group">
+        <label for="interprete_musica">Intérprete <span class="obrigatorio">*</span></label>
+        <input 
+          id="interprete_musica" 
+          type="text" 
+          formControlName="interprete_musica" 
+          placeholder="Ex: Sandy"
+          [class.input-erro]="form.controls.interprete_musica.invalid && form.controls.interprete_musica.touched"
+        />
+        <span class="mensagem-validacao" *ngIf="form.controls.interprete_musica.invalid && form.controls.interprete_musica.touched">
+          O intérprete é obrigatório
+        </span>
+      </div>
+
+      <!-- Letra da Música -->
+      <div class="form-group">
+        <label for="letra_musica">
+          Letra da Música 
+          <span class="opcional">(opcional, mas recomendado)</span>
+        </label>
+        <textarea 
+          id="letra_musica" 
+          formControlName="letra_musica" 
+          placeholder="Cole aqui a letra completa da música para facilitar a busca dos usuários..."
+          rows="6"
+        ></textarea>
+        <span class="dica-letra">
+          💡 Usuários que esquecem o nome da música podem buscar por trechos da letra
+        </span>
+      </div>
+
+      <!-- Botões de ação -->
+      <div class="botoes-container">
+        <button 
+          type="button" 
+          class="btn-cancelar" 
+          (click)="cancelar()"
+          [disabled]="loading()"
+        >
+          Cancelar
+        </button>
+        
+        <button 
+          type="submit" 
+          class="btn-adicionar" 
+          [disabled]="form.invalid || loading()"
+          [class.loading]="loading()"
+        >
+          <svg *ngIf="!loading()" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+            <polyline points="17 21 17 13 7 13 7 21"></polyline>
+            <polyline points="7 3 7 8 15 8"></polyline>
+          </svg>
+          <span *ngIf="!loading()">Adicionar Música</span>
+          <span *ngIf="loading()" class="loading-spinner"></span>
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Efeito de fundo -->
+  <div class="efeito-fundo"></div>
+</div>
